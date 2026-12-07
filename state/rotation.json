@@ -1,15 +1,18 @@
 {
- "n": 2,
+ "n": 3,
  "topics": [
   "AI WhatsApp chatbot",
-  "Payment gateway + online booking"
+  "Payment gateway + online booking",
+  "Online store / e-commerce website"
  ],
  "examples": [
   "Clinic / doctor",
-  "Hotel / homestay"
+  "Hotel / homestay",
+  "Restaurant / cafe"
  ],
  "langs": [
   "hi",
-  "hi"
+  "hi",
+  "en"
  ]
 }
