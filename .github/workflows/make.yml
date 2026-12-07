@@ -1,0 +1,37 @@
+name: Make reels (stock)
+on:
+  schedule:
+    - cron: "15 5,11,17,23 * * *"   # 4x a day keeps 2 story + 2 poster reels ready
+  workflow_dispatch:
+    inputs:
+      kind: {description: "story / poster / auto (empty = top up stock)", default: "", required: false}
+permissions: {contents: write}
+concurrency: {group: zapiqo-state, cancel-in-progress: false}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GH_TOKEN: ${{ github.token }}
+      STOCK_TARGET: ${{ vars.STOCK_TARGET || '2' }}
+      MAKE_PER_RUN: ${{ vars.MAKE_PER_RUN || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/cache@v4
+        with: {path: ~/.cache/huggingface, key: whisper-large-v3-turbo}
+      - run: bash .github/workflows/_setup.sh
+      - name: Make
+        run: |
+          if [ -n "${{ inputs.kind }}" ]; then python zs.py make "${{ inputs.kind }}"; else python zs.py stock; fi
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "zapiqo-bot"; git config user.email "zapiqo-bot@users.noreply.github.com"
+          git add state || true
+          git diff --cached --quiet || (git commit -m "state: make $(date -u +%F_%H%M)" && git pull --rebase -q && git push -q)
