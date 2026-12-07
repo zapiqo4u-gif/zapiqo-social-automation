@@ -210,7 +210,7 @@ def make_one(kind, local=False):
         st = stock_list()
         kind = min(("story", "poster"), key=lambda k: sum(1 for x in st if x["kind"] == k))
     plan = next_plan(kind)
-    rid = datetime.datetime.utcnow().strftime("%Y%m%d-%H%M%S") + "-" + kind + "-" + plan["lang"]
+    rid = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).strftime("%Y%m%d-%H%M%S") + "-" + kind + "-" + plan["lang"]
     workdir = os.path.join(OUT, "preview" if local else "work", rid)
     os.makedirs(workdir, exist_ok=True)
     log(f"MAKE {rid}: {plan['topic']} / {plan['example']} / {plan['lang']}")
@@ -239,12 +239,16 @@ def gh(*args, check=True):
     return r.stdout
 
 
-def stock_list():
-    if not E("GITHUB_REPOSITORY"):
-        return []
+def stock_ensure():
     if subprocess.run(["gh", "release", "view", REL], capture_output=True).returncode != 0:
         gh("release", "create", REL, "--title", "Reel stock (made ahead, deleted after posting)", "--notes",
            "Automatic: finished reels wait here until they are posted.", "--prerelease")
+
+
+def stock_list():
+    if not E("GITHUB_REPOSITORY"):
+        return []
+    stock_ensure()
     assets = json.loads(gh("release", "view", REL, "--json", "assets") or "{}").get("assets", [])
     ids = {}
     for a in assets:
@@ -263,6 +267,7 @@ def stock_put(rid, workdir):
     for f in ("reel.mp4", "cover.png", "meta.json"):
         dst = os.path.join(workdir, f"{rid}__{f}")
         shutil.copy(os.path.join(workdir, f), dst); files.append(dst)
+    stock_ensure()
     gh("release", "upload", REL, *files, "--clobber")
     log(f"stocked {rid}")
 
@@ -313,7 +318,7 @@ def cmd_publish(kind):
     res = publish.post_everywhere(reel, cover, meta, log)
     posted = jl("posted.json", [])
     posted.append({"id": rid, "kind": meta["kind"], "lang": meta["lang"], "topic": meta["topic"], "example": meta["example"],
-                   "hook": meta["hook"], "at": datetime.datetime.utcnow().isoformat() + "Z", **res})
+                   "hook": meta["hook"], "at": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", **res})
     js("posted.json", posted[-400:])
     if res.get("fb_reel") or res.get("ig_reel"):
         stock_drop(rid)          # gone from stock only once it really went out somewhere
