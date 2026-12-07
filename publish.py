@@ -10,7 +10,7 @@ IG_SAFE = 44.5   # some IG accounts fail API reels above ~45 s (seen on @infaxin
 
 
 def _env(k):
-    v = (os.environ.get(k) or "").replace("Feff", "").strip()
+    v = (os.environ.get(k) or "").replace(chr(0xFEFF), "").strip()
     if not v:
         raise RuntimeError(f"{k} missing")
     return v

@@ -32,7 +32,7 @@ def env():
                 out[k.strip()] = v.strip().strip('"').strip("\r")
     for k in ("GEMINI_API_KEY", "GEMINI_API_KEY_2"):   # cloud runs: keys come from the environment (GitHub secrets)
         if os.environ.get(k) and not out.get(k):
-            out[k] = os.environ[k].replace("Feff", "").strip()
+            out[k] = os.environ[k].replace(chr(0xFEFF), "").strip()
     return out
 
 def settings():
