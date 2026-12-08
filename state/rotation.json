@@ -1,5 +1,5 @@
 {
- "n": 7,
+ "n": 8,
  "topics": [
   "AI WhatsApp chatbot",
   "Payment gateway + online booking",
@@ -7,7 +7,8 @@
   "All-in-one: Website + Mobile App + AI Automation",
   "Mobile app development (Android & iOS)",
   "Website AI chatbot",
-  "Business automation"
+  "Business automation",
+  "Website development"
  ],
  "examples": [
   "Clinic / doctor",
@@ -16,7 +17,8 @@
   "Gym / fitness",
   "Mobile & electronics shop",
   "Travel agency",
-  "Salon / beauty parlour"
+  "Salon / beauty parlour",
+  "Dental clinic"
  ],
  "langs": [
   "hi",
@@ -25,6 +27,7 @@
   "hi",
   "en",
   "hi",
-  "kn"
+  "kn",
+  "en"
  ]
 }
