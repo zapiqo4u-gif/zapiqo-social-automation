@@ -74,5 +74,18 @@
   "ig_reel": "https://www.instagram.com/reel/DguzO4JSsUL/",
   "fb_story": "1697447225505161",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4048398894632298421"
+ },
+ {
+  "id": "20261208-061057-story-en",
+  "kind": "story",
+  "lang": "en",
+  "topic": "Website development",
+  "example": "Dental clinic",
+  "hook": "Your clinic might be losing patients while you sleep. Here is why.",
+  "at": "2026-12-10T04:33:25.927863Z",
+  "fb_reel": "https://www.facebook.com/reel/2442066636598260/",
+  "ig_reel": "https://www.instagram.com/reel/DgwTTAtuZd8/",
+  "fb_story": "2685761138511473",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4048821543650207486"
  }
 ]
