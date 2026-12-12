@@ -59,15 +59,12 @@ def next_plan(kind):
     one Kannada reel a week (every 14th reel at 2 reels/day)."""
     rot = jl("rotation.json", {"n": 0, "topics": [], "examples": [], "langs": []})
     n = rot["n"]
-    if n % 14 == 6:
-        lang = "kn"
-    else:
-        last = [l for l in rot["langs"] if l in ("hi", "en")]
-        lang = "en" if (last and last[-1] == "hi") else "hi"
+    # interim (2026-12-12): no English any more; Hindi / Kannada until the multi-language rotation is live
+    lang = "kn" if n % 3 == 2 else "hi"
     recent_t = rot["topics"][-5:]
     t = min(TOPICS, key=lambda x: (x[0] in recent_t, rot["topics"].count(x[0]), random.random()))
     recent_e = rot["examples"][-8:]
-    ex_pool = [e for e in C.EXAMPLE_BUSINESSES if e not in recent_e and not e.startswith("Kirana")] or C.EXAMPLE_BUSINESSES
+    ex_pool = [e for e in C.EXAMPLE_BUSINESSES if e not in recent_e] or C.EXAMPLE_BUSINESSES
     ex = random.choice(ex_pool)
     return {"kind": kind, "lang": lang, "topic": t[0], "topic_detail": t[1], "example": ex}
 
