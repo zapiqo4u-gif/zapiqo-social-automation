@@ -107,9 +107,18 @@ def _ig_once(file, kind, caption, tok, ig, log):
         body.update({"caption": caption[:2200], "share_to_feed": True, "thumb_offset": 250})
     c = http(f"{GRAPH}/{ig}/media", "POST", body)
     cid = c["id"]
-    up_url = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GV}/{cid}"   # use the uri IG returns
-    up = http(up_url, "POST", raw=open(file, "rb").read(), timeout=900,
-              headers={"Authorization": "OAuth " + tok, "offset": "0", "file_size": str(os.path.getsize(file))})
+    # 2026-12-12: IG started returning a v27.0 "uri" for v26.0 containers and that upload fails (ProcessingFailedError);
+    # the upload must use the SAME API version as the container -> our GV path first, IG's uri only as a fallback
+    hdr = {"Authorization": "OAuth " + tok, "offset": "0", "file_size": str(os.path.getsize(file))}
+    urls = [f"https://rupload.facebook.com/ig-api-upload/{GV}/{cid}"] + ([c["uri"]] if c.get("uri") and GV not in c["uri"] else [])
+    up = {}
+    for u in urls:
+        try:
+            up = http(u, "POST", raw=open(file, "rb").read(), timeout=900, headers=hdr)
+            if up.get("success"):
+                break
+        except Exception as e:
+            up = {"error": str(e)[:200]}
     if not up.get("success"):
         raise RuntimeError(f"IG upload: {up}")
     stc = ""
