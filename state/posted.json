@@ -139,5 +139,17 @@
   "ig_reel": "https://www.instagram.com/reel/Dg1bvKCh3kG/",
   "fb_story": "2580057249157813",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4050266110656792175"
+ },
+ {
+  "id": "20261211-065158-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "Website AI chatbot",
+  "example": "Mobile & electronics shop",
+  "hook": "क्या आपकी दुकान बंद होते ही वेबसाइट से आने वाली बिक्री भी रुक जाती है?",
+  "at": "2026-12-12T14:14:02.943580Z",
+  "fb_reel": "https://www.facebook.com/reel/1700525514800172/",
+  "ig_reel_error": "IG REELS failed: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+  "fb_story": "1553921816572586"
  }
 ]
