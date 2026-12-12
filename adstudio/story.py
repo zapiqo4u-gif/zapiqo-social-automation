@@ -274,6 +274,12 @@ THEME = {
     "neon": dict(acc="#5b5bf0", acc2="#22c55e", night="#0b1236", day="#f6efe2", ink="#1d2142"),
 }
 
+# Tamil/Malayalam/Telugu… words are much wider than Hindi: smaller display text so nothing spills (Tamil failed 2026-12-12)
+_LONG = (".rtitle{font-size:74px}.ctq{font-size:54px}.opt{font-size:31px}.ctf{font-size:34px}.ctitle b{font-size:62px}.ctitle small{font-size:32px}"
+         ".bub{font-size:26px}.blab,.stamp{font-size:42px}")
+_MID = ".rtitle{font-size:86px}.ctq{font-size:60px}.opt{font-size:34px}.bub{font-size:28px}"
+LONG_SCRIPT_CSS = {"ta": _LONG, "ml": _LONG, "te": _MID, "kn": _MID, "or": _MID, "bn": _MID, "gu": _MID, "pa": _MID}
+
 # ---------------- composition ----------------
 def scene_markup(x, sid, s0, s1, acc, a, sfx):
     """HTML + timeline lines for one illustrated story scene (used full-screen in Story mode and as a
@@ -503,7 +509,7 @@ def build(pdir, client, lang, script, timing, log):
         for wi, w in enumerate(g):
             a(f'tl.set("#w{gi}_{wi}",{{backgroundColor:"{acc}",color:"#fff"}},{w[0]:.3f});tl.set("#w{gi}_{wi}",{{backgroundColor:"rgba(0,0,0,0)",color:"#ffffff"}},{max(w[1], w[0]+.12):.3f});')
     a(f'tl.to("#caps",{{opacity:0,duration:.2}},{b0-.1:.3f});')
-    page = STORY_TEMPLATE.replace("%%FONTS%%", C.fonts_css()).replace("%%F%%", f"{font},ZPop,sans-serif") \
+    page = STORY_TEMPLATE.replace("%%FONTS%%", C.fonts_css()).replace("</style>", LONG_SCRIPT_CSS.get(lang, "") + "</style>", 1).replace("%%F%%", f"{font},ZPop,sans-serif") \
         .replace("%%ACC%%", acc).replace("%%ACC2%%", acc2).replace("%%TOTAL%%", str(total)) \
         .replace("%%SCENES%%", "\n".join(H)).replace("%%CAPS%%", "\n".join(cap)).replace("%%JS%%", "\n".join(J)) \
         .replace("%%HANDLE%%", E(client.get("handle") or client.get("name", ""))) \
@@ -600,7 +606,7 @@ background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rg
 .cbox{display:flex;align-items:center;gap:16px;margin:36px 0 22px;padding:22px 28px;border-radius:40px;background:#fff;font:600 36px ZPop;color:#8a90b0;box-shadow:0 10px 30px rgba(0,0,0,.08)}.cbox svg{width:44px;height:44px;color:var(--acc)}
 .opt{display:flex;align-items:center;gap:18px;text-align:left;font:800 38px var(--f);background:#fff;padding:12px 22px;border-radius:30px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.07)}
 .oav{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:900 28px var(--f)}
-.cta .mini2{position:absolute;right:-40px;top:-150px;width:130px;height:150px}.ctf{position:absolute;left:0;right:0;top:770px;font:800 40px var(--f);color:var(--acc)}.ctf .ctwa{width:44px;height:44px;color:#25D366;vertical-align:-9px}
+.cta .mini2{position:absolute;right:-40px;top:-150px;width:130px;height:150px}.ctf{position:static;margin-top:26px;font:800 40px var(--f);color:var(--acc)}.ctf .ctwa{width:44px;height:44px;color:#25D366;vertical-align:-9px}
 /* brand */
 #brand{background:radial-gradient(circle at 50% 35%,#fff,#f4f6ff 60%,#e8ecff)}
 .blogo{position:absolute;left:90px;right:90px;top:470px;text-align:center}.blogo img{max-width:900px;max-height:330px}.blogo b{font:900 110px ZPop;color:var(--acc)}
