@@ -54,18 +54,27 @@ TOPICS = [
 ]
 
 
+# owner 2026-12-12: no English; 14 reels a week = Hindi 3, Kannada 2, 1 each of 9 more Indian languages
+LANG_CYCLE = ["hi", "kn", "ta", "te", "hi", "ml", "or", "mr", "kn", "bn", "gu", "hi", "pa", "mwr"]
+KINDS = ("story",)   # owner 2026-12-12: business-story reels in both daily slots (poster_reel.py kept, unused)
+
+
 def next_plan(kind):
-    """rotation: topic + example business never repeat back to back; language: Hindi/English alternate,
-    one Kannada reel a week (every 14th reel at 2 reels/day)."""
+    """language from LANG_CYCLE; business: the 5 priority ones first, then all common Indian businesses
+    (priority ones come back twice as often); topic + business never repeat back to back."""
     rot = jl("rotation.json", {"n": 0, "topics": [], "examples": [], "langs": []})
     n = rot["n"]
-    # interim (2026-12-12): no English any more; Hindi / Kannada until the multi-language rotation is live
-    lang = "kn" if n % 3 == 2 else "hi"
+    lang = E("FORCE_LANG") or LANG_CYCLE[n % len(LANG_CYCLE)]
     recent_t = rot["topics"][-5:]
     t = min(TOPICS, key=lambda x: (x[0] in recent_t, rot["topics"].count(x[0]), random.random()))
-    recent_e = rot["examples"][-8:]
-    ex_pool = [e for e in C.EXAMPLE_BUSINESSES if e not in recent_e] or C.EXAMPLE_BUSINESSES
-    ex = random.choice(ex_pool)
+    done_pri = [e for e in C.PRIORITY_BUSINESSES if e in rot.get("examples_all", rot["examples"])]
+    if len(done_pri) < len(C.PRIORITY_BUSINESSES):
+        ex = [e for e in C.PRIORITY_BUSINESSES if e not in done_pri][0]
+    else:
+        recent_e = rot["examples"][-10:]
+        pool = [e for e in C.EXAMPLE_BUSINESSES + C.PRIORITY_BUSINESSES if e not in recent_e] or C.EXAMPLE_BUSINESSES
+        ex = random.choice(pool)
+    ex = E("FORCE_BUSINESS") or ex
     return {"kind": kind, "lang": lang, "topic": t[0], "topic_detail": t[1], "example": ex}
 
 
@@ -74,11 +83,18 @@ def commit_plan(plan):
     rot["n"] += 1
     for k, v in (("topics", plan["topic"]), ("examples", plan["example"]), ("langs", plan["lang"])):
         rot[k] = (rot[k] + [v])[-40:]
+    rot["examples_all"] = (rot.get("examples_all", []) + [plan["example"]])[-300:]
     js("rotation.json", rot)
 
 
 # ---------------------------------------------------------------- SEO caption
-FIXED_TAGS = ["#Zapiqo", "#Bangalore", "#Bengaluru", "#SmallBusiness"]
+FIXED_TAGS = ["#Zapiqo", "#SmallBusiness", "#India"]
+LANG_TAGS = {"hi": ["#Hindi", "#BharatBusiness"], "kn": ["#Kannada", "#Bengaluru", "#Karnataka"],
+             "ta": ["#Tamil", "#Chennai", "#TamilNadu"], "te": ["#Telugu", "#Hyderabad", "#Andhra"],
+             "ml": ["#Malayalam", "#Kerala", "#Kochi"], "or": ["#Odia", "#Odisha", "#Bhubaneswar"],
+             "mwr": ["#Marwari", "#Rajasthan", "#Jodhpur"], "mr": ["#Marathi", "#Maharashtra", "#Pune"],
+             "bn": ["#Bengali", "#Kolkata", "#WestBengal"], "gu": ["#Gujarati", "#Gujarat", "#Ahmedabad"],
+             "pa": ["#Punjabi", "#Punjab", "#Ludhiana"], "bho": ["#Bhojpuri", "#Bihar", "#Patna"]}
 
 
 def seo_pack(plan, script_title, script_text):
@@ -95,12 +111,12 @@ Example business shown: {plan['example']}
 What the reel says: {script_text[:1500]}
 Rules:
 - "hook": first line, max 90 characters, makes the right business owner stop scrolling (a pain or a curiosity line),
-  in {lname} (Hindi in Devanagari; English words may stay Latin). Must be different from these recent hooks: {past}
+  in {lname}, in its own native script (Hindi/Marwari/Marathi in Devanagari; English words may stay Latin). Must be different from these recent hooks: {past}
 - "body": 2-3 short lines in {lname}: the problem, how Zapiqo solves it, one benefit. Sound like a real person, warm,
   no AI cliches ("unlock", "elevate", "game-changer", "in today's digital world"), no prices, no invented numbers,
   results or clients, never "DM".
-- "keywords": one line of 4-6 English search phrases people type, separated by " | " (e.g. "website development
-  Bangalore | app developer India | WhatsApp chatbot for business").
+- "keywords": one line of 4-6 search phrases a {plan['example']} owner in the region of this language types, separated
+  by " | ", mixing English and {lname} (e.g. "WhatsApp chatbot for bakery | bakery website | ...").
 - "hashtags": 7 hashtags without spaces: 3 about the service, 2 about the example business type, 2 broad discovery
   ones (e.g. #BusinessGrowth). English only. Do not repeat {FIXED_TAGS}.
 - "title": short Facebook reel title (max 70 characters) in {lname}.
@@ -114,12 +130,12 @@ Return JSON {{"hook":"","body":"","keywords":"","hashtags":[],"title":""}}"""
     body = (s.get("body") or "").strip()
     body = re.sub(r"(?i)\bDM\b", "WhatsApp", body)
     tags = []
-    for h in FIXED_TAGS + list(s.get("hashtags") or []):
+    for h in FIXED_TAGS + LANG_TAGS.get(plan["lang"], []) + list(s.get("hashtags") or []):
         h = "#" + re.sub(r"[^\w]", "", str(h).lstrip("#"))
         if len(h) > 2 and h.lower() not in [x.lower() for x in tags]:
             tags.append(h)
-    tags = tags[:12]
-    cta = {"hi": "📲 अभी WhatsApp करें", "kn": "📲 ಈಗಲೇ WhatsApp ಮಾಡಿ"}.get(plan["lang"], "📲 WhatsApp us now")
+    tags = tags[:14]
+    cta = "📲 " + C.CTA_WHATSAPP.get(plan["lang"], "WhatsApp")
     caption = "\n".join(x for x in [
         hook, "", body, "",
         f"{cta}: +91 {c.get('phone', '')}",
@@ -203,6 +219,10 @@ def make_poster(plan, workdir):
 
 
 def make_one(kind, local=False):
+    if kind not in KINDS and kind != "auto":
+        kind = KINDS[0]
+    if kind == "auto" and len(KINDS) == 1:
+        kind = KINDS[0]
     if kind == "auto":
         st = stock_list()
         kind = min(("story", "poster"), key=lambda k: sum(1 for x in st if x["kind"] == k))
@@ -218,7 +238,8 @@ def make_one(kind, local=False):
             "qa": [i for i in (qa or {}).get("items", [])]}
     C.jsave(os.path.join(workdir, "meta.json"), meta)
     open(os.path.join(workdir, "caption.txt"), "w", encoding="utf-8").write(seo["caption"] + "\n")
-    commit_plan(plan)
+    if not local:
+        commit_plan(plan)
     log(f"READY {rid}: {dur:.1f}s - {seo['hook']}")
     if not local:
         stock_put(rid, workdir)
@@ -285,7 +306,7 @@ def cmd_stock():
     made = 0
     for attempt in range(per_run + 2):
         st = stock_list()
-        need = {k: target - sum(1 for x in st if x["kind"] == k) for k in ("story", "poster")}
+        need = {k: target * 2 // len(KINDS) - sum(1 for x in st if x["kind"] == k) for k in KINDS}
         k = max(need, key=need.get)
         if need[k] <= 0 or made >= per_run:
             break

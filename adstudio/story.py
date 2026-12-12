@@ -22,10 +22,12 @@ Every scene ALSO has: "tag" (2-4 word chapter label, UPPERCASE if Latin script) 
 
 def write_script(client, brief, lang, seconds, log, topic="", example=""):
     name, native = C.LANGS[lang][0], C.LANGS[lang][1]
-    words = int(seconds * (2.3 if lang in ("hi", "mr", "bho") else 2.5 if lang == "en" else 2.0))
+    words = int(seconds * (2.3 if lang in ("hi", "mr", "bho", "mwr", "gu", "pa", "bn", "or") else 2.5 if lang == "en" else 2.0))
     prompt = f"""You are a top Indian social-media ad storyteller. Write an ORIGINAL short story-style explainer reel script
-for this business. Language of ALL narration and on-screen texts: {name} ({native}). For Hindi and Bhojpuri write in Devanagari
-(Bhojpuri = natural spoken Bhojpuri of Bihar/UP, e.g. "का हाल बा", "हमनी के", "रउआ"), for Kannada in Kannada script; brand/product names (WhatsApp, AI, website…) may stay in Latin script.
+for this business. Language of ALL narration and on-screen texts: {name} ({native}), written in its own native script
+(Hindi, Marathi, Bhojpuri and Marwari in Devanagari). Write the way shop owners really TALK in that language, not
+bookish/formal text (Bhojpuri e.g. "का हाल बा", "हमनी के"; Marwari = natural spoken Marwari of Rajasthan, e.g. "थारो",
+"म्हारो", "कांई", "सा"). Brand/product names (WhatsApp, AI, website…) may stay in Latin script.
 
 Business: {client.get('name')}
 What they offer: {client.get('about','')}
@@ -34,8 +36,16 @@ Contact: phone {client.get('phone','')}, website {client.get('website','')}
 This video's focus / offer: {brief}
 THE AD IS ABOUT this service: {topic or "the business's main service"}  (if several services are listed, show them together as one package - e.g. the new-way
 character got all of them and each one solves a part of the problem).
-EXAMPLE BUSINESS for the story: {example or "pick a fitting everyday Indian business (NOT a kirana store unless it fits best)"} -
-both characters run this kind of business, and the chat messages, problem, labels and CTA options fit it.
+THE WHOLE REEL IS FOR ONE KIND OF BUSINESS: {example or "an everyday Indian shop"} - both characters run exactly
+this kind of business, and every chat message, problem, label, item and CTA option is a real everyday moment of THIS
+business (e.g. bakery: birthday-cake order at night; granite/marble: a builder asking rates and photos; kirana: home
+delivery list on WhatsApp; hardware: a mistry asking if an item is in stock; salon: booking a bridal slot).
+PERSUASION (most important - the owner must feel "this is my problem, I need this"):
+- Scene 1 is the HOOK, spoken in the first 2 seconds: call this business owner directly by their business
+  (e.g. "बेकरी वाले भाई, ये आपके लिए है…") or hit their exact pain as a sharp question.
+- Show the real loss of the old way concretely (the order went to the shop next door, the customer never came back)
+  and the relief/pride of the new way. Emotion first, features second, all benefits in the owner's words.
+- No invented statistics, prices, client names or guarantees.
 
 Storytelling formula (do NOT copy any existing video): open on a relatable moment with a clock/time hook, two
 characters with ordinary Indian names (one does it the old way and loses the customer, one uses this business's
@@ -128,9 +138,9 @@ def make_voice(pdir, lang, script, voice, log, align_only=False):
         m = C.gemini_tts(text, wav, voice, log)
         C.jsave(os.path.join(pdir, f"voice_{lang}.model.json"), {"model": m})
     log("Timing every word (Whisper)…")
-    ww, _ = C.transcribe_words(wav, C.LANGS[lang][2])
     flat_text = text.replace("\n", " ")
-    if C.alignment_ok(ww, flat_text, wav):
+    ww = C.transcribe_words(wav, C.LANGS[lang][2])[0] if C.LANGS[lang][2] else []
+    if ww and C.alignment_ok(ww, flat_text, wav):
         allw = C.map_script_words(flat_text, ww, 0, C.duration(wav))
     else:
         log("Whisper missed part of the speech — timing the words from the voice itself instead")
@@ -295,11 +305,14 @@ def scene_markup(x, sid, s0, s1, acc, a, sfx):
             me = mg.get("from") == "business"
             if me:
                 rows += f'<div id="{sid}t{j}" class="typing"><i></i><i></i><i></i></div>'
-            rows += f'<div id="{sid}m{j}" class="bub {"biz" if me else "cus"}">{E(mg["text"])}</div>'
+            tm = f'{9 + j // 3}:{(12 + j * 7) % 60:02d}'
+            rows += (f'<div id="{sid}m{j}" class="bub {"biz" if me else "cus"}">{E(mg["text"])}'
+                     f'<span class="btm">{tm}{" <b>✓✓</b>" if me else ""}</span></div>')
         stamp = f'<div id="{sid}st" class="stamp">{icon_x()} {E(x["stamp"])}</div>' if x.get("stamp") else ""
         fast = f'<div id="{sid}fast" class="fast">{C.icon("bolt")} 2 sec</div>' if x.get("fast") else ""
         inner = f'''<div class="phone"><div class="pnotch"></div><div class="phd"><div class="pav">{E((x.get("header") or "B")[:1])}</div><div><b>{E(x.get("header",""))}</b><small>online</small></div></div>
-<div class="pbody">{rows}</div></div>{stamp}{fast}'''
+<div class="pbody"><div class="pdate">TODAY</div>{rows}</div>
+<div class="pbar"><div class="pin">Message</div><div class="pmic">{C.icon("chat")}</div></div></div>{stamp}{fast}'''
         appear(f"#{sid} .phone", s0 + .05, "{opacity:0,y:120,rotationX:25}", "{opacity:1,y:0,rotationX:0,duration:.55,ease:'expo.out'}")
         span = max(.6, d - (1.1 if x.get("stamp") else .5))
         for j, mg in enumerate(msgs):
@@ -313,6 +326,7 @@ def scene_markup(x, sid, s0, s1, acc, a, sfx):
             appear(f"#{sid}m{j}", tj, "{opacity:0,y:30,scale:.85}", "{opacity:1,y:0,scale:1,duration:.3,ease:'back.out(2)'}")
             sfx.append((tj, "pop" if mg.get("from") == "business" else "notif"))
         if x.get("stamp"):
+            a(f'tl.to("#{sid} .pdate",{{opacity:0,duration:.15}},{s1-1.05:.3f});')   # stamp lands where the date pill is
             a(f'tl.fromTo("#{sid}st",{{opacity:0,scale:2.4,rotation:-14}},{{opacity:1,scale:1,rotation:-7,duration:.3,ease:"power4.in"}},{s1-.9:.3f});')
             sfx.append((s1 - .62, "hit"))
     elif t == "busy":
@@ -467,7 +481,7 @@ def build(pdir, client, lang, script, timing, log):
 <div class="bslogan">{E(script.get("end_slogan") or client.get("slogan_" + lang) or client.get("slogan") or client.get("tagline",""))}</div>
 <div class="brows">{f'<div class="brow wa">{C.icon("whatsapp")} {E(client.get("phone",""))}</div>' if client.get("phone") else ""}
 {f'<div class="brow">{C.icon("globe")} {E(client.get("website",""))}</div>' if client.get("website") else ""}</div>
-<div class="bcta">{E(script.get("cta_button") or {"hi":"आज ही संपर्क करें","bho":"आजे संपर्क करीं","mr":"आजच संपर्क करा","kn":"ಇಂದೇ ಸಂಪರ್ಕಿಸಿ"}.get(lang,"Contact us today"))}</div></div>''')
+<div class="bcta">{E(script.get("cta_button") or C.CTA_WHATSAPP.get(lang, "WhatsApp"))}</div></div>''')
     a(f'tl.to("#bgn",{{opacity:0,duration:.4}},{b0:.3f});')
     a(f'tl.fromTo("#brand",{{opacity:0}},{{opacity:1,duration:.35,immediateRender:false}},{b0:.3f});')
     appear("#brand .blogo", b0 + .1, "{opacity:0,scale:.6,filter:'blur(14px)'}", "{opacity:1,scale:1,filter:'blur(0px)',duration:.7,ease:'expo.out'}")
@@ -523,11 +537,19 @@ STORY_TEMPLATE = r"""<!doctype html><html><head><meta charset="UTF-8"><meta name
 .phd{display:flex;gap:14px;align-items:center;padding:52px 22px 18px;background:var(--acc);color:#fff}
 .pav{width:62px;height:62px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;font:900 30px var(--f)}
 .phd b{display:block;font:800 28px var(--f)}.phd small{font:600 18px ZPop;opacity:.85}
-.pbody{padding:22px 18px;display:flex;flex-direction:column;gap:16px;color:#1d2142}
+.phone{display:flex;flex-direction:column}
+.pbody{flex:1;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;color:#1d2142;
+background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rgba(29,33,66,.07) 6px,transparent 7px),radial-gradient(circle at 60px 64px,rgba(29,33,66,.05) 10px,transparent 11px);background-size:80px 90px}
+.pdate{align-self:center;margin-bottom:auto;font:700 18px ZPop;color:#5c6280;background:#dfe7f7;padding:6px 16px;border-radius:10px;letter-spacing:1px}
+.btm{display:block;text-align:right;font:600 16px ZPop;opacity:.6;margin-top:4px}.btm b{color:#34b7f1;opacity:1}
+.biz .btm{color:#eafff1;opacity:.85}.biz .btm b{color:#bff3ff}
+.pbar{display:flex;gap:12px;align-items:center;padding:14px 16px 26px;background:#efe7dc}
+.pin{flex:1;background:#fff;border-radius:30px;padding:14px 22px;font:600 22px ZPop;color:#9aa0b8}
+.pmic{width:60px;height:60px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;color:#fff}.pmic svg{width:30px;height:30px}
 .bub{max-width:86%;padding:14px 18px;border-radius:24px;font:800 30px var(--f);line-height:1.3}
-.cus{align-self:flex-start;background:#eef0f7;border-bottom-left-radius:6px}.biz{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:6px}
+.cus{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}.biz{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:6px}
 .typing{align-self:flex-end;background:#eef0f7;padding:16px 20px;border-radius:24px;display:flex;gap:8px}.typing i{width:12px;height:12px;border-radius:50%;background:#8a90b0;display:block}
-.stamp{position:absolute;left:0;right:0;top:1000px;margin:auto;width:max-content;display:flex;align-items:center;gap:12px;font:900 54px var(--f);color:#fff;background:#e5262c;padding:10px 32px 16px;border-radius:16px;border:6px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.stamp{position:absolute;left:0;right:0;top:545px;margin:auto;width:max-content;display:flex;align-items:center;gap:12px;font:900 54px var(--f);color:#fff;background:#e5262c;padding:10px 32px 16px;border-radius:16px;border:6px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .stamp svg{width:48px;height:48px}
 .fast{position:absolute;left:760px;top:520px;display:flex;align-items:center;gap:8px;font:900 40px ZPop;color:#1d2142;background:#ffe34d;padding:10px 22px;border-radius:40px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .fast svg{width:36px;height:36px}

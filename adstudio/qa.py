@@ -69,13 +69,16 @@ def report(video, voice=None, lines=None, lang="hi", hf_dir=None, out_prefix=Non
         tail_ok = len(tail) == 0 or np.abs(tail).max() < 10 ** (-60 / 20)
         items.append(("Silence after the last word (no TTS burst)", tail_ok, "digital silence" if tail_ok else
                       f"sound up to {20 * np.log10(np.abs(tail).max() + 1e-9):.0f} dB"))
-    if lines:
+    if lines and not C.LANGS[lang][2]:
+        items.append(("Every script line is spoken", True, "skipped: Whisper has no model for this language"))
+    elif lines:
         from rapidfuzz import fuzz
         ww, _ = C.transcribe_words(video, C.LANGS[lang][2])
         said = " ".join(w[2] for w in ww)
         sc = [round(max(fuzz.partial_ratio(l.replace("...", " "), said),
                         fuzz.partial_ratio(_lat(l), _lat(said)))) for l in lines]
-        weak = [i + 1 for i, v in enumerate(sc) if v < 60]
+        lim = 60 if lang in ("hi", "en", "mr", "bho", "mwr") else 50   # Whisper spells Dravidian/eastern scripts loosely
+        weak = [i + 1 for i, v in enumerate(sc) if v < lim]
         items.append(("Every script line is spoken", not weak, f"weak: lines {weak}" if weak else f"all {len(sc)} lines"))
     if hf_dir:
         ov, err = layout_overlaps(hf_dir)

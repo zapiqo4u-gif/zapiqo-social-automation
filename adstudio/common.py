@@ -12,13 +12,19 @@ CHROME = (os.environ.get("CHROME_PATH") or shutil.which("google-chrome") or shut
 for d in (CLIENTS, PROJECTS):
     os.makedirs(d, exist_ok=True)
 
-LANGS = {  # code: (name for prompts, native name, whisper code, font family)
+LANGS = {  # code: (name for prompts, native name, whisper code or None = time words from the voice itself, font family)
     "hi": ("Hindi", "हिंदी", "hi", "ZMukta"),
     "en": ("English", "English", "en", "ZPop"),
     "kn": ("Kannada", "ಕನ್ನಡ", "kn", "ZKan"),
     "ta": ("Tamil", "தமிழ்", "ta", "ZTam"),
     "te": ("Telugu", "తెలుగు", "te", "ZTel"),
+    "ml": ("Malayalam", "മലയാളം", "ml", "ZMal"),
+    "or": ("Odia", "ଓଡ଼ିଆ", None, "ZOri"),            # Whisper has no Odia
+    "mwr": ("Marwari (Rajasthani)", "मारवाड़ी", "hi", "ZMukta"),  # Devanagari; Hindi model is close enough
     "mr": ("Marathi", "मराठी", "mr", "ZMukta"),
+    "bn": ("Bengali", "বাংলা", "bn", "ZBen"),
+    "gu": ("Gujarati", "ગુજરાતી", "gu", "ZGuj"),
+    "pa": ("Punjabi", "ਪੰਜਾਬੀ", "pa", "ZGur"),
     "bho": ("Bhojpuri", "भोजपुरी", "hi", "ZMukta"),   # Whisper has no Bhojpuri -> align with Hindi model
 }
 
@@ -223,8 +229,38 @@ def whisper():
             _wm = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
     return _wm
 
+def _quiet_cuts(path, every=8.0):
+    """cut points near every `every` s at the quietest 50 ms frame (+-2 s) - works on voice and on a music mix"""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         capture_output=True).stdout
+    y = np.frombuffer(raw, np.int16).astype(np.float32) / 32768; n = 800
+    lv = np.sqrt((y[:len(y) // n * n].reshape(-1, n) ** 2).mean(1)); fps = 16000 / n; tot = len(y) / 16000
+    cuts, t = [0.0], every
+    while t < tot - 3:
+        a, b = int((t - 2) * fps), int((t + 2) * fps)
+        k = a + int(np.argmin(lv[a:b])); cuts.append(k / fps); t = k / fps + every
+    return cuts + [tot]
+
 def transcribe_words(path, lang=None):
-    """Batched pipeline (15 s chunks + VAD): plain transcribe() drops whole windows on long TTS audio."""
+    """Hindi/English: batched pipeline (15 s chunks + VAD; plain transcribe() drops windows on long TTS audio).
+    Other Indian scripts: Whisper cuts long windows short at a broken multi-byte token (Kannada lost whole
+    scenes, 2026-12-12) -> transcribe ~8 s pieces cut at pauses and join them."""
+    if lang not in (None, "hi", "en"):
+        import tempfile
+        cuts = _quiet_cuts(path); words = []
+        with tempfile.TemporaryDirectory() as td:
+            for a, b in zip(cuts, cuts[1:]):
+                piece = os.path.join(td, "p.wav")
+                run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", path, "-ac", "1", "-ar", "16000", piece])
+                segs, _ = whisper().transcribe(piece, language=lang, beam_size=1, word_timestamps=True,
+                                               vad_filter=True, condition_on_previous_text=False)
+                for sg in segs:
+                    for w in (sg.words or []):
+                        t = w.word.replace("\ufffd", "").strip()
+                        if t:
+                            words.append([round(a + w.start, 3), round(a + min(w.end, w.start + 1.6), 3), t])
+        return words, lang
     from faster_whisper import BatchedInferencePipeline
     bp = BatchedInferencePipeline(model=whisper())
     segs, info = bp.transcribe(path, language=lang, beam_size=1, word_timestamps=True, batch_size=8,
@@ -334,7 +370,13 @@ def fonts_css(base="assets/fonts"):
         f"@font-face{{font-family:ZPop;src:url('{base}/Poppins-Bold.ttf');font-weight:700}}",
         f"@font-face{{font-family:ZPop;src:url('{base}/Poppins-ExtraBold.ttf');font-weight:800}}",
         f"@font-face{{font-family:ZPop;src:url('{base}/Poppins-Black.ttf');font-weight:900}}",
-        f"@font-face{{font-family:ZTam;src:local('Nirmala UI')}}@font-face{{font-family:ZTel;src:local('Nirmala UI')}}",
+        f"@font-face{{font-family:ZTam;src:url('{base}/NotoSansTamil.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZTel;src:url('{base}/NotoSansTelugu.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZMal;src:url('{base}/NotoSansMalayalam.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZOri;src:url('{base}/NotoSansOriya.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZBen;src:url('{base}/NotoSansBengali.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZGuj;src:url('{base}/NotoSansGujarati.ttf');font-weight:100 900}}",
+        f"@font-face{{font-family:ZGur;src:url('{base}/NotoSansGurmukhi.ttf');font-weight:100 900}}",
     ])
 
 def copy_assets(dst_assets, extra=()):
@@ -388,8 +430,21 @@ def hexrgb(h):
     except Exception:
         return (43, 214, 95)
 
-EXAMPLE_BUSINESSES = ["Clinic / doctor", "Dental clinic", "Salon / beauty parlour", "Gym / fitness", "Restaurant / cafe",
-                      "Kirana / grocery store", "Coaching institute / tuition", "School", "Real estate agent",
-                      "Boutique / clothing store", "Mobile & electronics shop", "Pharmacy / medical store",
-                      "Hotel / homestay", "Car / bike service garage", "Bakery / sweet shop", "Travel agency",
-                      "Wedding / event planner", "CA / tax consultant"]
+# owner 2026-12-12: start with these, then every business type that is common in India
+PRIORITY_BUSINESSES = ["Bakery / cake shop", "Granite & marble business", "Kirana / grocery store", "Hardware shop",
+                       "Salon / beauty parlour"]
+EXAMPLE_BUSINESSES = PRIORITY_BUSINESSES + [
+    "Sweet shop / mithai", "Restaurant / dhaba", "Mobile & electronics shop", "Pharmacy / medical store",
+    "Clinic / doctor", "Dental clinic", "Tiles & sanitaryware shop", "Paint shop", "Electrical shop",
+    "Furniture shop", "Jewellery shop", "Boutique / clothing store", "Tailor / stitching shop", "Footwear shop",
+    "Optical shop", "Stationery & gift shop", "Dairy / milk centre", "Fruit & vegetable shop", "Meat & chicken shop",
+    "Car / bike service garage", "Coaching institute / tuition", "Gym / fitness", "Real estate agent",
+    "Hotel / lodge", "Travel agency", "Caterer / tiffin service", "Photo studio", "Wedding / event planner",
+    "CA / tax consultant", "Building material / cement dealer", "Steel & plywood shop", "Printing press / flex shop",
+    "Laundry / dry cleaner", "Agri inputs / seeds & fertiliser shop"]
+
+# "WhatsApp now" button text per language (owner: no English reels since 2026-12-12)
+CTA_WHATSAPP = {"hi": "अभी WhatsApp करें", "kn": "ಈಗಲೇ WhatsApp ಮಾಡಿ", "ta": "இப்போதே WhatsApp செய்யுங்கள்",
+                "te": "ఇప్పుడే WhatsApp చేయండి", "ml": "ഇപ്പോൾ തന്നെ WhatsApp ചെയ്യൂ", "or": "ଏବେ WhatsApp କରନ୍ତୁ",
+                "mwr": "अबार ही WhatsApp करो सा", "mr": "आत्ताच WhatsApp करा", "bn": "এখনই WhatsApp করুন",
+                "gu": "હમણાં જ WhatsApp કરો", "pa": "ਹੁਣੇ WhatsApp ਕਰੋ", "bho": "अबहीं WhatsApp करीं", "en": "WhatsApp us now"}
