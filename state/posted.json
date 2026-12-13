@@ -151,5 +151,18 @@
   "fb_reel": "https://www.facebook.com/reel/1700525514800172/",
   "ig_reel_error": "IG REELS failed: HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
   "fb_story": "1553921816572586"
+ },
+ {
+  "id": "20261212-064640-story-ta",
+  "kind": "story",
+  "lang": "ta",
+  "topic": "Online store / e-commerce website",
+  "example": "Bakery / cake shop",
+  "hook": "ராத்திரி கடையை மூடிட்டா, கேக் ஆர்டர்களும் நின்னு போயிடுதா?",
+  "at": "2026-12-13T04:34:30.487745Z",
+  "fb_reel": "https://www.facebook.com/reel/40669827459329079/",
+  "ig_reel": "https://www.instagram.com/reel/Dg4BxgBsjhE/",
+  "fb_story": "1670784398178741",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4050996403536761001"
  }
 ]
