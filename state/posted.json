@@ -188,5 +188,18 @@
   "at": "2026-12-14T04:33:03.784124Z",
   "fb_reel_error": "HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
   "ig_reel_error": "IG REELS failed: HTTP 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AYeXnEJnwIsYahv0Gp2fkjV\"}}"
+ },
+ {
+  "id": "20261212-171830-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "AI WhatsApp chatbot",
+  "example": "Kirana / grocery store",
+  "hook": "रात 11 बजे आया राशन का ऑर्डर... क्या आपकी किराना दुकान का WhatsApp तैयार है?",
+  "at": "2026-12-15T10:23:41.275878Z",
+  "fb_reel": "https://www.facebook.com/reel/29954315884173349/",
+  "ig_reel": "https://www.instagram.com/reel/Dg9zV8_PyWd/",
+  "fb_story": "2229006071305636",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4052621711975066851"
  }
 ]
