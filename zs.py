@@ -89,6 +89,9 @@ def commit_plan(plan):
 
 # ---------------------------------------------------------------- SEO caption
 FIXED_TAGS = ["#Zapiqo", "#SmallBusiness", "#India"]
+# Google shows linked Instagram/Facebook posts on the Business Profile: every caption states service + place in plain text
+SERVICE_LINE = "💻 Software Development & IT Support: Websites | Mobile Apps | AI Automation | Free demo + fixed quote"
+LOCATION_LINE = "📍 Hirandahalli, Bengaluru 560049 | All India & worldwide"
 LANG_TAGS = {"hi": ["#Hindi", "#BharatBusiness"], "kn": ["#Kannada", "#Bengaluru", "#Karnataka"],
              "ta": ["#Tamil", "#Chennai", "#TamilNadu"], "te": ["#Telugu", "#Hyderabad", "#Andhra"],
              "ml": ["#Malayalam", "#Kerala", "#Kochi"], "or": ["#Odia", "#Odisha", "#Bhubaneswar"],
@@ -140,6 +143,7 @@ Return JSON {{"hook":"","body":"","keywords":"","hashtags":[],"title":""}}"""
         hook, "", body, "",
         f"{cta}: +91 {c.get('phone', '')}",
         f"🌐 {c.get('website', '')}",
+        SERVICE_LINE, LOCATION_LINE,
         "", (s.get("keywords") or "").strip(),
         "", " ".join(tags)] if x is not None).strip()
     caption = re.sub(r"\n{3,}", "\n\n", caption)
