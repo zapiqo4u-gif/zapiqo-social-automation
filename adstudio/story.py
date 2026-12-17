@@ -333,7 +333,7 @@ def scene_markup(x, sid, s0, s1, acc, a, sfx):
             sfx.append((tj, "pop" if mg.get("from") == "business" else "notif"))
         if x.get("stamp"):
             a(f'tl.to("#{sid} .pdate",{{opacity:0,duration:.15}},{s1-1.05:.3f});')   # stamp lands where the date pill is
-            a(f'tl.fromTo("#{sid}st",{{opacity:0,scale:2.4,rotation:-14}},{{opacity:1,scale:1,rotation:-7,duration:.3,ease:"power4.in"}},{s1-.9:.3f});')
+            a(f'tl.fromTo("#{sid}st",{{opacity:0,scale:1.35,rotation:-7}},{{opacity:1,scale:1,rotation:-7,duration:.3,ease:"power4.in"}},{s1-.9:.3f});')
             sfx.append((s1 - .62, "hit"))
     elif t == "busy":
         inner = f'''{counter_scene(acc)}<div class="ringw"><span id="{sid}r0" class="rw">)</span><span id="{sid}r1" class="rw">))</span></div>
@@ -541,13 +541,13 @@ STORY_TEMPLATE = r"""<!doctype html><html><head><meta charset="UTF-8"><meta name
 .phone{position:absolute;left:300px;top:380px;width:480px;height:860px;border-radius:64px;background:#fff;border:12px solid #1d2142;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .pnotch{position:absolute;left:50%;top:10px;width:120px;height:26px;margin-left:-60px;border-radius:14px;background:#1d2142}
 .phd{display:flex;gap:14px;align-items:center;padding:52px 22px 18px;background:var(--acc);color:#fff}
-.pav{width:62px;height:62px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;font:900 30px var(--f)}
-.phd b{display:block;font:800 28px var(--f)}.phd small{font:600 18px ZPop;opacity:.85}
+.pav{flex:0 0 62px;width:62px;height:62px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;font:900 30px var(--f)}
+.phd>div:last-child{min-width:0}.phd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font:800 28px var(--f)}.phd small{font:600 18px ZPop;opacity:.85}
 .phone{display:flex;flex-direction:column}
 .pbody{flex:1;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;color:#1d2142;
 background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rgba(29,33,66,.07) 6px,transparent 7px),radial-gradient(circle at 60px 64px,rgba(29,33,66,.05) 10px,transparent 11px);background-size:80px 90px}
 .pdate{align-self:center;margin-bottom:auto;font:700 18px ZPop;color:#5c6280;background:#dfe7f7;padding:6px 16px;border-radius:10px;letter-spacing:1px}
-.stgap{flex:0 0 70px}.tight .pbody{gap:7px;padding:14px 14px}.tight .bub{max-width:95%;padding:8px 14px}.tight .btm{margin-top:0;font-size:14px}.tight .typing{padding:10px 16px}
+.stgap{flex:0 0 96px}.tight .pbar{display:none}.tight .stgap{flex-basis:84px}.tight .pbody{gap:7px;padding:14px 14px}.tight .bub{max-width:95%;padding:8px 14px}.tight .btm{margin-top:0;font-size:14px}.tight .typing{padding:10px 16px}
 .btm{display:block;text-align:right;font:600 16px ZPop;opacity:.6;margin-top:4px}.btm b{color:#34b7f1;opacity:1}
 .biz .btm{color:#eafff1;opacity:.85}.biz .btm b{color:#bff3ff}
 .pbar{display:flex;gap:12px;align-items:center;padding:14px 16px 26px;background:#efe7dc}
@@ -556,7 +556,7 @@ background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rg
 .bub{max-width:86%;padding:14px 18px;border-radius:24px;font:800 30px var(--f);line-height:1.3}
 .cus{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}.biz{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:6px}
 .typing{align-self:flex-end;background:#eef0f7;padding:16px 20px;border-radius:24px;display:flex;gap:8px}.typing i{width:12px;height:12px;border-radius:50%;background:#8a90b0;display:block}
-.stamp{position:absolute;left:0;right:0;top:545px;margin:auto;width:max-content;display:flex;align-items:center;gap:12px;font:900 54px var(--f);color:#fff;background:#e5262c;padding:10px 32px 16px;border-radius:16px;border:6px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.stamp{position:absolute;left:0;right:0;top:572px;margin:auto;width:max-content;display:flex;align-items:center;gap:12px;font:900 54px var(--f);color:#fff;background:#e5262c;padding:10px 32px 16px;border-radius:16px;border:6px solid #fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .stamp svg{width:48px;height:48px}
 .fast{position:absolute;left:760px;top:520px;display:flex;align-items:center;gap:8px;font:900 40px ZPop;color:#1d2142;background:#ffe34d;padding:10px 22px;border-radius:40px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .fast svg{width:36px;height:36px}
