@@ -276,7 +276,7 @@ THEME = {
 
 # Tamil/Malayalam/Telugu… words are much wider than Hindi: smaller display text so nothing spills (Tamil failed 2026-12-12)
 _LONG = (".rtitle{font-size:74px}.ctq{font-size:54px}.opt{font-size:31px}.ctf{font-size:34px}.ctitle b{font-size:62px}.ctitle small{font-size:32px}"
-         ".bub{font-size:26px}.blab,.stamp{font-size:42px}")
+         ".bub{font-size:26px}.blab,.stamp{font-size:42px}.pill{font-size:32px}.bslogan{font-size:46px}")
 _MID = ".rtitle{font-size:86px}.ctq{font-size:60px}.opt{font-size:34px}.bub{font-size:28px}"
 LONG_SCRIPT_CSS = {"ta": _LONG, "ml": _LONG, "te": _MID, "kn": _MID, "or": _MID, "bn": _MID, "gu": _MID, "pa": _MID}
 
@@ -317,7 +317,7 @@ def scene_markup(x, sid, s0, s1, acc, a, sfx):
         stamp = f'<div id="{sid}st" class="stamp">{icon_x()} {E(x["stamp"])}</div>' if x.get("stamp") else ""
         fast = f'<div id="{sid}fast" class="fast">{C.icon("bolt")} 2 sec</div>' if x.get("fast") else ""
         inner = f'''<div class="phone"><div class="pnotch"></div><div class="phd"><div class="pav">{E((x.get("header") or "B")[:1])}</div><div><b>{E(x.get("header",""))}</b><small>online</small></div></div>
-<div class="pbody"><div class="pdate">TODAY</div>{rows}</div>
+<div class="pbody"><div class="pdate">TODAY</div>{'<div class="stgap"></div>' if x.get("stamp") else ""}{rows}</div>
 <div class="pbar"><div class="pin">Message</div><div class="pmic">{C.icon("chat")}</div></div></div>{stamp}{fast}'''
         appear(f"#{sid} .phone", s0 + .05, "{opacity:0,y:120,rotationX:25}", "{opacity:1,y:0,rotationX:0,duration:.55,ease:'expo.out'}")
         span = max(.6, d - (1.1 if x.get("stamp") else .5))
@@ -547,6 +547,7 @@ STORY_TEMPLATE = r"""<!doctype html><html><head><meta charset="UTF-8"><meta name
 .pbody{flex:1;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;color:#1d2142;
 background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rgba(29,33,66,.07) 6px,transparent 7px),radial-gradient(circle at 60px 64px,rgba(29,33,66,.05) 10px,transparent 11px);background-size:80px 90px}
 .pdate{align-self:center;margin-bottom:auto;font:700 18px ZPop;color:#5c6280;background:#dfe7f7;padding:6px 16px;border-radius:10px;letter-spacing:1px}
+.stgap{flex:0 0 70px}.tight .pbody{gap:7px;padding:14px 14px}.tight .bub{max-width:95%;padding:8px 14px}.tight .btm{margin-top:0;font-size:14px}.tight .typing{padding:10px 16px}
 .btm{display:block;text-align:right;font:600 16px ZPop;opacity:.6;margin-top:4px}.btm b{color:#34b7f1;opacity:1}
 .biz .btm{color:#eafff1;opacity:.85}.biz .btm b{color:#bff3ff}
 .pbar{display:flex;gap:12px;align-items:center;padding:14px 16px 26px;background:#efe7dc}
@@ -583,7 +584,7 @@ background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rg
 .ctitle{position:absolute;left:0;right:0;top:300px;text-align:center}.ctitle b{display:block;font:900 84px var(--f);color:var(--acc)}.ctitle small{display:block;font:800 40px var(--f);margin-top:6px}
 .wires{position:absolute;inset:0}.crob{position:absolute;left:410px;top:620px}.crob .robot{width:260px;height:300px}
 .pill .pwa{width:40px;height:40px;vertical-align:-8px}.pill{position:absolute;width:300px;text-align:center;font:800 38px var(--f);color:#fff;background:var(--acc);padding:16px 10px 20px;border-radius:50px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
-.badge24{position:absolute;left:700px;top:1080px;font:900 56px ZPop;background:#ffe34d;color:#1d2142;padding:8px 28px 12px;border-radius:18px;border:5px solid #1d2142}
+.badge24{position:absolute;left:700px;top:1128px;font:900 56px ZPop;background:#ffe34d;color:#1d2142;padding:8px 28px 12px;border-radius:18px;border:5px solid #1d2142}
 /* checklist */
 .clist{position:absolute;left:90px;right:90px;top:380px}.cltitle{font:900 76px var(--f);color:var(--acc);text-align:center;margin-bottom:24px}
 .clist .mini{display:block;width:200px;height:230px;margin:0 auto 26px}
@@ -610,7 +611,7 @@ background-color:#efe7dc;background-image:radial-gradient(circle at 20px 20px,rg
 /* brand */
 #brand{background:radial-gradient(circle at 50% 35%,#fff,#f4f6ff 60%,#e8ecff)}
 .blogo{position:absolute;left:90px;right:90px;top:470px;text-align:center}.blogo img{max-width:900px;max-height:330px}.blogo b{font:900 110px ZPop;color:var(--acc)}
-.bslogan{position:absolute;left:80px;right:80px;top:850px;text-align:center;font:800 54px var(--f)}
+.bslogan{position:absolute;left:80px;right:80px;bottom:955px;text-align:center;font:800 54px var(--f)}
 .brows{position:absolute;left:0;right:0;top:990px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .brow{display:flex;align-items:center;gap:16px;font:800 50px ZPop}.brow svg{width:56px;height:56px;color:var(--acc)}.brow.wa svg{color:#25D366}
 .bcta{position:absolute;left:0;right:0;top:1200px;margin:auto;width:max-content;font:900 50px var(--f);color:#fff;background:var(--acc);padding:16px 44px 22px;border-radius:60px;box-shadow:0 16px 40px rgba(0,0,0,.2)}
@@ -632,6 +633,33 @@ const tl = gsap.timeline({ paused: true });
 %%JS%%
 window.__timelines["main"] = tl;
 tl.seek(0);
+// Long words (Malayalam, Tamil...) make blocks taller: shrink each block until it ends above the captions (2026-12-16)
+function fitAll() {
+  const bottom = (el) => {            // real layout bottom, without the animation transforms
+    const sc = el.closest(".scene"), a = sc.style.transform, b = el.style.transform;
+    sc.style.transform = "none"; el.style.transform = "none";
+    const v = el.getBoundingClientRect().bottom; sc.style.transform = a; el.style.transform = b; return v;
+  };
+  const LIMIT = { ctitle: 600 };
+  document.querySelectorAll(".clist,.cta,.cmp,.tbl,.rev,.qwrap,.stat,.ctitle").forEach((el) => {
+    const max = LIMIT[el.classList[0]] || 1228, top = parseFloat(getComputedStyle(el).top);
+    for (let z = 1; z > 0.56 && bottom(el) > max; ) {
+      z -= 0.03; el.style.zoom = z; el.style.top = top / z + "px";
+    }
+  });
+  document.querySelectorAll(".phone").forEach((ph) => {
+    const bubs = ph.querySelectorAll(".bub");
+    if (ph.scrollHeight > ph.clientHeight + 1) ph.classList.add("tight");
+    for (let s = 28; s > 17 && ph.scrollHeight > ph.clientHeight + 1; s--) bubs.forEach((b) => (b.style.fontSize = s + "px"));
+  });
+  document.querySelectorAll(".pill").forEach((p) => {
+    for (let s = 36; s > 20 && p.scrollWidth > p.clientWidth; s--) p.style.fontSize = s + "px";
+  });
+  const sl = document.querySelector(".bslogan");
+  for (let s = 54; s > 30 && sl.offsetHeight > 150; s -= 2) sl.style.fontSize = s + "px";
+}
+fitAll();
+document.fonts.ready.then(fitAll);
 </script></body></html>"""
 
 

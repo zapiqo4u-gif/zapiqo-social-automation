@@ -293,6 +293,27 @@ def map_script_words(script, ww, t0=None, t1=None):
         out.append([round(a, 3), round(b, 3), w])
     return out
 
+def gemini_transcribe(path, lang_name, log=print):
+    """Second listener for languages Whisper hears badly (Malayalam blocked every reel 2026-12-12..16).
+    The expected script is NOT given to the model, so it cannot simply repeat it. None = no answer."""
+    mp3 = path + ".stt.mp3"
+    run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k", mp3])
+    data = base64.b64encode(open(mp3, "rb").read()).decode(); os.remove(mp3)
+    body = {"contents": [{"parts": [
+        {"text": f"Transcribe this {lang_name} voice-over word for word in its native script (brand names may be Latin). "
+                 "Write only what is really spoken; do not add, guess, translate or summarise. Return only the transcript."},
+        {"inlineData": {"mimeType": "audio/mpeg", "data": data}}]}], "generationConfig": {"temperature": 0}}
+    for m in TEXT_MODELS:
+        try:
+            r = _post(m, body, 150)
+            t = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]).strip()
+            if t:
+                log(f"Voice checked a second time with {m}")
+                return t
+        except Exception as e:
+            log(f"Second voice check: {m} did not answer ({e})")
+    return None
+
 def speech_frames(path, db=-38, hop=0.02):
     """energy-based voice activity: list of (start, end) where the audio is really sounding"""
     import numpy as np

@@ -21,7 +21,7 @@ def layout_overlaps(hf_dir):
     def walk(o):
         if isinstance(o, dict):
             c = o.get("code", "")
-            if c in ("content_overlap", "text_occluded"):
+            if c in ("content_overlap", "text_occluded") and o.get("severity") != "info":   # info = one passing animation frame
                 sel = str(o.get("selector", ""))
                 if not DECORATIVE.search(sel):
                     seen.add((c, sel[:60], o.get("time")))
@@ -79,6 +79,14 @@ def report(video, voice=None, lines=None, lang="hi", hf_dir=None, out_prefix=Non
                         fuzz.partial_ratio(_lat(l), _lat(said)))) for l in lines]
         lim = 60 if lang in ("hi", "en", "mr", "bho", "mwr") else 50   # Whisper spells Dravidian/eastern scripts loosely
         weak = [i + 1 for i, v in enumerate(sc) if v < lim]
+        if weak and lang != "en":    # Whisper may simply not know the language: let a second listener judge those lines
+            said2 = C.gemini_transcribe(voice if voice and os.path.exists(voice) else video, C.LANGS[lang][0], log)
+            if said2:
+                flat = " ".join(said2.split())
+                sc2 = {i: round(max(fuzz.partial_ratio(lines[i - 1].replace("...", " "), flat),
+                                    fuzz.partial_ratio(_lat(lines[i - 1]), _lat(flat)))) for i in weak}
+                log(f"Weak lines, Whisper -> second check: { {i: (sc[i - 1], v) for i, v in sc2.items()} }")
+                weak = [i for i, v in sc2.items() if v < 70]
         items.append(("Every script line is spoken", not weak, f"weak: lines {weak}" if weak else f"all {len(sc)} lines"))
     if hf_dir:
         ov, err = layout_overlaps(hf_dir)

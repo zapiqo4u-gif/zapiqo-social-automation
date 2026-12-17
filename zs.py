@@ -67,7 +67,8 @@ def next_plan(kind):
     lang = E("FORCE_LANG") or LANG_CYCLE[n % len(LANG_CYCLE)]
     recent_t = rot["topics"][-5:]
     t = min(TOPICS, key=lambda x: (x[0] in recent_t, rot["topics"].count(x[0]), random.random()))
-    done_pri = [e for e in C.PRIORITY_BUSINESSES if e in rot.get("examples_all", rot["examples"])]
+    skipped = [e for e, k in rot.get("failed", {}).items() if k >= 2]   # failed twice: don't let it block the queue
+    done_pri = [e for e in C.PRIORITY_BUSINESSES if e in rot.get("examples_all", rot["examples"]) or e in skipped]
     if len(done_pri) < len(C.PRIORITY_BUSINESSES):
         ex = [e for e in C.PRIORITY_BUSINESSES if e not in done_pri][0]
     else:
@@ -78,11 +79,20 @@ def next_plan(kind):
     return {"kind": kind, "lang": lang, "topic": t[0], "topic_detail": t[1], "example": ex}
 
 
+def skip_plan(plan):
+    """A reel failed: the next try moves on to the next language (2026-12-12..16 all 19 tries repeated the same one)."""
+    rot = jl("rotation.json", {"n": 0, "topics": [], "examples": [], "langs": []})
+    rot["n"] += 1
+    f = rot.setdefault("failed", {}); f[plan["example"]] = f.get(plan["example"], 0) + 1
+    js("rotation.json", rot)
+
+
 def commit_plan(plan):
     rot = jl("rotation.json", {"n": 0, "topics": [], "examples": [], "langs": []})
     rot["n"] += 1
     for k, v in (("topics", plan["topic"]), ("examples", plan["example"]), ("langs", plan["lang"])):
         rot[k] = (rot[k] + [v])[-40:]
+    rot.get("failed", {}).pop(plan["example"], None)
     rot["examples_all"] = (rot.get("examples_all", []) + [plan["example"]])[-300:]
     js("rotation.json", rot)
 
@@ -235,7 +245,12 @@ def make_one(kind, local=False):
     workdir = os.path.join(OUT, "preview" if local else "work", rid)
     os.makedirs(workdir, exist_ok=True)
     log(f"MAKE {rid}: {plan['topic']} / {plan['example']} / {plan['lang']}")
-    title, text, reel, qa = (make_story if kind == "story" else make_poster)(plan, workdir)
+    try:
+        title, text, reel, qa = (make_story if kind == "story" else make_poster)(plan, workdir)
+    except Exception:
+        if not local:
+            skip_plan(plan)
+        raise
     dur = preflight(reel)
     seo = seo_pack(plan, title, text)
     meta = {"id": rid, **plan, "duration": round(dur, 1), **seo, "made": time.time(),
@@ -330,7 +345,12 @@ def cmd_publish(kind):
     pick = [x for x in st if x["kind"] == kind] or st
     if not pick:
         log("stock empty - making a reel now")
-        rid, wd = make_one(kind)
+        for attempt in range(3):
+            try:
+                rid, wd = make_one(kind); break
+            except Exception as e:
+                log(f"MAKE FAILED ({kind}): {e}")
+                if attempt == 2: raise
         pick = [{"id": rid, "kind": kind}]
     rid = pick[0]["id"]
     d = stock_take(rid, os.path.join(OUT, "post", rid))
