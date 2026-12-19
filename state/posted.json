@@ -266,5 +266,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhH66I3zFWj/",
   "fb_story": "1013248011515236",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4055469563784820685"
+ },
+ {
+  "id": "20261218-210910-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "AI WhatsApp chatbot",
+  "example": "Furniture shop",
+  "hook": "क्या रात के 2 बजे आपके फर्नीचर शॉप का कस्टमर किसी और की दुकान पर चला जाता है?",
+  "at": "2026-12-19T17:20:19.338779Z",
+  "fb_reel": "https://www.facebook.com/reel/2271903613738354/",
+  "ig_reel": "https://www.instagram.com/reel/DhI2NGbu7WY/",
+  "fb_story": "1204451622110411",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4055730512273588621"
  }
 ]
