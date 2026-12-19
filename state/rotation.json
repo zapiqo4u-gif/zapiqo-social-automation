@@ -1,5 +1,5 @@
 {
- "n": 27,
+ "n": 28,
  "topics": [
   "AI WhatsApp chatbot",
   "Payment gateway + online booking",
@@ -26,7 +26,8 @@
   "Website development",
   "Business automation",
   "AI WhatsApp chatbot",
-  "Online store / e-commerce website"
+  "Online store / e-commerce website",
+  "Payment gateway + online booking"
  ],
  "examples": [
   "Clinic / doctor",
@@ -54,7 +55,8 @@
   "Steel & plywood shop",
   "Real estate agent",
   "Furniture shop",
-  "Travel agency"
+  "Travel agency",
+  "Footwear shop"
  ],
  "langs": [
   "hi",
@@ -82,7 +84,8 @@
   "bn",
   "gu",
   "hi",
-  "pa"
+  "pa",
+  "mwr"
  ],
  "examples_all": [
   "Bakery / cake shop",
@@ -94,7 +97,8 @@
   "Steel & plywood shop",
   "Real estate agent",
   "Furniture shop",
-  "Travel agency"
+  "Travel agency",
+  "Footwear shop"
  ],
  "failed": {}
 }
