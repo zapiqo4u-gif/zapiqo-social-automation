@@ -292,5 +292,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhKgsllPkhM/",
   "fb_story": "1186814607428792",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4056198699268042263"
+ },
+ {
+  "id": "20261219-104528-story-mwr",
+  "kind": "story",
+  "lang": "mwr",
+  "topic": "Payment gateway + online booking",
+  "example": "Footwear shop",
+  "hook": "दुकान में गिराक संभालता-संभालता फोन रा ऑर्डर हाथ सूं छूट जावे है?",
+  "at": "2026-12-20T17:33:31.858989Z",
+  "fb_reel": "https://www.facebook.com/reel/3421529064713655/",
+  "ig_reel": "https://www.instagram.com/reel/DhLchAXz1O7/",
+  "fb_story": "29243470215351884",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4056461944289918001"
  }
 ]
