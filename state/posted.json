@@ -305,5 +305,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhLchAXz1O7/",
   "fb_story": "29243470215351884",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4056461944289918001"
+ },
+ {
+  "id": "20261219-155413-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "Mobile app development (Android & iOS)",
+  "example": "Pharmacy / medical store",
+  "hook": "दुकान बंद होने के बाद क्या आपके मेडिकल स्टोर का मुनाफा दूसरे ले जाते हैं?",
+  "at": "2026-12-21T09:47:01.727470Z",
+  "fb_reel": "https://www.facebook.com/reel/1530255935673566/",
+  "ig_reel": "https://www.instagram.com/reel/DhNL7KBhMIY/",
+  "fb_story": "2277921912934010",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4056951921037485322"
  }
 ]
