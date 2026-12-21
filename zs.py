@@ -341,6 +341,13 @@ def cmd_publish(kind):
     import publish
     if E("AUTO_POST", "off") != "on" and not E("FORCE_POST"):
         log("AUTO_POST is off - nothing posted"); return
+    # the Cloudflare timer starts this at the slot and twice more as backup, and GitHub's own late schedule may start it
+    # too: post each kind at most once per IST day (2026-12-22)
+    ist = lambda t: (datetime.datetime.fromisoformat(t.rstrip("Z")) + datetime.timedelta(hours=5, minutes=30)).date()
+    today = (datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5, minutes=30)).date()
+    if not E("FORCE_POST") and any(x.get("kind") == kind and x.get("at") and ist(x["at"]) == today and (x.get("fb_reel") or x.get("ig_reel"))
+                                   for x in jl("posted.json", [])):
+        log(f"a {kind} reel already went out today - nothing posted"); return
     st = stock_list()
     pick = [x for x in st if x["kind"] == kind] or st
     if not pick:
