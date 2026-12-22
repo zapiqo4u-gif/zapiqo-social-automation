@@ -370,5 +370,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhQJGEeCUyS/",
   "fb_story": "1705445377796146",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4057784009198559119"
+ },
+ {
+  "id": "20261221-233437-story-ml",
+  "kind": "story",
+  "lang": "ml",
+  "topic": "AI WhatsApp chatbot",
+  "example": "Jewellery shop",
+  "hook": "മറുപടി വൈകിയതു കൊണ്ട് നല്ലൊരു സ്വർണ്ണ ഓർഡർ കൈവിട്ടു പോയിട്ടുണ്ടോ?",
+  "at": "2026-12-22T14:24:59.087919Z",
+  "fb_reel": "https://www.facebook.com/reel/2204247633799146/",
+  "ig_reel": "https://www.instagram.com/reel/DhQQgWiNEDJ/",
+  "fb_story": "1192395910202711",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4057816505905394419"
  }
 ]
