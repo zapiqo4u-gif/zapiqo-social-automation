@@ -357,5 +357,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhQFsYMBDzB/",
   "fb_story": "40839815022330336",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4057769039198945157"
+ },
+ {
+  "id": "20261221-125709-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "Website AI chatbot",
+  "example": "Salon / beauty parlour",
+  "hook": "क्या आपकी नींद के दौरान आपके पार्लर के ग्राहक किसी और को बुकिंग दे रहे हैं?",
+  "at": "2026-12-22T13:20:17.193081Z",
+  "fb_reel": "https://www.facebook.com/reel/2215405929053040/",
+  "ig_reel": "https://www.instagram.com/reel/DhQJGEeCUyS/",
+  "fb_story": "1705445377796146",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4057784009198559119"
  }
 ]
