@@ -1,5 +1,5 @@
 {
- "n": 38,
+ "n": 39,
  "topics": [
   "AI WhatsApp chatbot",
   "Payment gateway + online booking",
@@ -37,7 +37,8 @@
   "Mobile app development (Android & iOS)",
   "Online store / e-commerce website",
   "Payment gateway + online booking",
-  "All-in-one: Website + Mobile App + AI Automation"
+  "All-in-one: Website + Mobile App + AI Automation",
+  "Website development"
  ],
  "examples": [
   "Clinic / doctor",
@@ -76,7 +77,8 @@
   "Paint shop",
   "Steel & plywood shop",
   "Stationery & gift shop",
-  "Sweet shop / mithai"
+  "Sweet shop / mithai",
+  "Tailor / stitching shop"
  ],
  "langs": [
   "hi",
@@ -115,7 +117,8 @@
   "or",
   "mr",
   "kn",
-  "bn"
+  "bn",
+  "gu"
  ],
  "examples_all": [
   "Bakery / cake shop",
@@ -138,7 +141,8 @@
   "Paint shop",
   "Steel & plywood shop",
   "Stationery & gift shop",
-  "Sweet shop / mithai"
+  "Sweet shop / mithai",
+  "Tailor / stitching shop"
  ],
  "failed": {}
 }
