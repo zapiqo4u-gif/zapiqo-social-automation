@@ -1,7 +1,6 @@
 {
- "n": 42,
+ "n": 43,
  "topics": [
-  "Payment gateway + online booking",
   "Online store / e-commerce website",
   "All-in-one: Website + Mobile App + AI Automation",
   "Mobile app development (Android & iOS)",
@@ -40,10 +39,10 @@
   "Website development",
   "Business automation",
   "Website AI chatbot",
-  "Online store / e-commerce website"
+  "Online store / e-commerce website",
+  "AI WhatsApp chatbot"
  ],
  "examples": [
-  "Hotel / homestay",
   "Restaurant / cafe",
   "Gym / fitness",
   "Mobile & electronics shop",
@@ -82,10 +81,10 @@
   "Tailor / stitching shop",
   "Fruit & vegetable shop",
   "Coaching institute / tuition",
-  "Hardware shop"
+  "Hardware shop",
+  "Pharmacy / medical store"
  ],
  "langs": [
-  "hi",
   "en",
   "hi",
   "en",
@@ -124,7 +123,8 @@
   "gu",
   "hi",
   "pa",
-  "mwr"
+  "mwr",
+  "hi"
  ],
  "examples_all": [
   "Bakery / cake shop",
@@ -151,7 +151,8 @@
   "Tailor / stitching shop",
   "Fruit & vegetable shop",
   "Coaching institute / tuition",
-  "Hardware shop"
+  "Hardware shop",
+  "Pharmacy / medical store"
  ],
  "failed": {}
 }
