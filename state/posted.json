@@ -487,5 +487,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhVPomhBbUl/",
   "fb_story": "4796414120586856",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4059220053651169173"
+ },
+ {
+  "id": "20261224-122541-story-hi",
+  "kind": "story",
+  "lang": "hi",
+  "topic": "AI WhatsApp chatbot",
+  "example": "Pharmacy / medical store",
+  "hook": "फोन साइलेंट पर होने से क्या रात के अर्जेंट मेडिकल ऑर्डर छूट जाते हैं?",
+  "at": "2026-12-24T13:20:48.531734Z",
+  "fb_reel": "https://www.facebook.com/reel/1168042622678995/",
+  "ig_reel": "https://www.instagram.com/reel/DhVSvaxPDZU/",
+  "fb_story": "1559515307252334",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4059233760404028453"
  }
 ]
