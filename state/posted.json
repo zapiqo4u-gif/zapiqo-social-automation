@@ -513,5 +513,18 @@
   "ig_reel": "https://www.instagram.com/reel/DhV8ZTBP4F6/",
   "fb_story": "1501030135334050",
   "ig_story": "https://www.instagram.com/stories/zapiqo4u/4059416955952475428"
+ },
+ {
+  "id": "20261224-215837-story-ta",
+  "kind": "story",
+  "lang": "ta",
+  "topic": "Website development",
+  "example": "Boutique / clothing store",
+  "hook": "நைட்ல மெசேஜ் பண்ற கஸ்டமர் காலையில 'வேற கடைல வாங்கிட்டேன்'னு சொல்றாங்களா?",
+  "at": "2026-12-25T09:36:45.433381Z",
+  "fb_reel": "https://www.facebook.com/reel/1975981580447899/",
+  "ig_reel": "https://www.instagram.com/reel/DhXd6WQBHqh/",
+  "fb_story": "1682646740324228",
+  "ig_story": "https://www.instagram.com/stories/zapiqo4u/4059845857229856536"
  }
 ]
